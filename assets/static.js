@@ -75,8 +75,12 @@ const academicProjects = [
     tags: ["AI in Education", "Cognitive Accessibility", "Prototype"],
   },
   {
-    title: "Olitsky",
-    tags: ["Academic Project"],
+    href: "/projects/cmu-help-guide/",
+    image: "/assets/images/cmu-help-guide/home.jpg",
+    title: "CMU Student Help Guide - Finding Support by Need",
+    description:
+      "A need-based guide that helps neurodivergent CMU students find campus support, understand its format, and know exactly what to do next.",
+    tags: ["Accessibility", "UX Research", "Web Design"],
   },
 ];
 
