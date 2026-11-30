@@ -161,7 +161,7 @@ a.project-card:hover {
   object-position: center 80%;
 }
 
-.project-card[href="/projects/cmu-help-guide/"] .project-card__image {
+.project-card__media[href="/projects/cmu-help-guide/"] .project-card__image {
   position: absolute;
   inset: 0;
   width: 100%;

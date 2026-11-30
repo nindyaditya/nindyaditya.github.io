@@ -76,11 +76,13 @@ const academicProjects = [
   },
   {
     href: "/projects/cmu-help-guide/",
+    prototype: "https://olitsky-nd-resource-guide.github.io/website/index.html",
+    prototypeLabel: "Visit live site ↗",
     image: "/assets/images/cmu-help-guide/home.jpg",
-    title: "CMU Student Help Guide - Finding Support by Need",
+    title: "Helping Neurodivergent Students Find the Right Support at CMU",
     description:
-      "A need-based guide that helps neurodivergent CMU students find campus support, understand its format, and know exactly what to do next.",
-    tags: ["Accessibility", "UX Research", "Web Design"],
+      "A guide that sorts campus help by what students need, not which office runs it, and spells out every next step.",
+    tags: ["Accessibility", "Research", "Web Design"],
   },
 ];
 
@@ -283,7 +285,7 @@ function createProjectCard(project) {
   if (project.prototype) {
     const row = element("div");
     row.className = "project-card__footer";
-    const link = element("a", "", "Try live prototype ↗");
+    const link = element("a", "", project.prototypeLabel || "Try live prototype ↗");
     link.className = "project-prototype-link";
     link.href = project.prototype;
     link.target = "_blank";
