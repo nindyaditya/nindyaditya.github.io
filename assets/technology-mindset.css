@@ -550,3 +550,6 @@ html { scroll-behavior: smooth; }
 
 .handdrawn-cta { display: inline-block; padding: 10px 18px; border: 2px solid #263f55; border-radius: 10px 7px 12px 8px; color: #263f55; font: 1rem "Kalam", cursive; text-decoration: none; box-shadow: 2px 3px 0 #263f5518; }
 .handdrawn-cta:hover { background: #edf2f5; }
+
+.limitation-copy { grid-column: 2; grid-row: 1 / span 8; align-self: center; }
+@media(max-width:800px) { .limitation-copy { width: 100%; } }
