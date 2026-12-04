@@ -585,3 +585,8 @@ html { scroll-behavior: smooth; }
  .slide-controls { display: grid; gap: 8px; }
  .slide-mode main.wrap { margin-bottom: 100px; }
 }
+
+.story-audio-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 18px; }
+.story-audio-controls > label { display: flex; align-items: center; gap: 6px; color: #263f55; font: .8rem "General Sans", Arial, sans-serif; }
+.story-audio-controls select { margin-left: 3px; padding: 6px 8px; border: 1px solid #c8bead; border-radius: 7px; background: white; color: #263f55; font: inherit; }
+@media(max-width:650px) { .story-audio-controls { justify-content: flex-end; gap: 9px 12px; } }

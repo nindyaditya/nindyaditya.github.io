@@ -60,7 +60,7 @@
   speedLabel.append(speed);
   settingsPanel.append(autoLabel, speedLabel);
   settings.append(summary, settingsPanel);
-  audioControls.replaceChildren(listen, settings);
+  audioControls.replaceChildren(listen, autoLabel, speedLabel);
   audioToolbar.append(audioControls);
   main.before(audioToolbar);
   function setAudioLabel(label, paused) {
@@ -108,7 +108,7 @@
     if (listening && autoTurn.checked && current < slides.length - 1) {
       autoTurnTimer = setTimeout(() => {
         if (listening && autoTurn.checked) show(current + 1);
-      }, 7000);
+      }, 2000);
     } else {
       listening = false;
       updateAudioButton();
