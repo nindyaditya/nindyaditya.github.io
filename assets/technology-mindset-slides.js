@@ -52,7 +52,18 @@
   speed.addEventListener('change', () => { audio.playbackRate = Number(speed.value); });
   speedLabel.append(speed);
   audioControls.replaceChildren(listen, autoLabel, speedLabel);
-  audioToolbar.append(audioControls);
+  const backToCover = document.createElement('button');
+  backToCover.type = 'button';
+  backToCover.className = 'back-to-cover';
+  backToCover.textContent = '← Back to cover';
+  backToCover.addEventListener('click', () => {
+    listening = false;
+    clearTimeout(autoTurnTimer);
+    audio.pause();
+    history.replaceState(null, '', location.pathname + location.search);
+    show(0);
+  });
+  audioToolbar.append(backToCover, audioControls);
   main.before(audioToolbar);
   function setAudioLabel(label, paused) {
     listen.replaceChildren();
@@ -142,6 +153,7 @@
       if (i === current && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && video.dataset.userPaused !== 'true') video.play().catch(() => {});
       else video.pause();
     }));
+    backToCover.hidden = current === 0;
     previous.disabled = current === 0;
     next.disabled = current === slides.length - 1;
     position.textContent = 'Page ' + (current + 1) + ' of ' + slides.length;

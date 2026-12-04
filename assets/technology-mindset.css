@@ -595,3 +595,10 @@ html { scroll-behavior: smooth; }
 .prototype-video[role="button"]:focus-visible,
 .story-audio-controls select:focus-visible,
 .audio-auto-label input:focus-visible { outline: 3px solid #263f55; outline-offset: 4px; }
+
+.story-audio-toolbar { justify-content: space-between; align-items: center; gap: 16px; }
+.story-audio-toolbar .story-audio-controls { margin-left: auto; }
+.back-to-cover { border: 0; padding: 8px 0; background: transparent; color: #263f55; font: .875rem "General Sans",Arial,sans-serif; cursor: pointer; }
+.back-to-cover:hover { text-decoration: underline; text-underline-offset: 4px; }
+.back-to-cover:focus-visible { outline: 2px solid #263f55; outline-offset: 4px; }
+@media(max-width:650px) { .story-audio-toolbar { flex-wrap: wrap; gap: 8px; } }
