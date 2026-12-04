@@ -82,7 +82,7 @@
     listen.setAttribute('aria-label', audio.paused ? 'Listen to this page' : 'Pause narration');
   }
   function playPage() {
-    const source = '/assets/audio/classcue/page' + (current + 1) + '.mp3';
+    const source = '/assets/audio/classcue/page' + (current + 1) + '.mp3?v=20261204-revised';
     if (audio.getAttribute('src') !== source) audio.src = source;
     audio.play().then(updateAudioButton).catch(() => {
       listening = false;
