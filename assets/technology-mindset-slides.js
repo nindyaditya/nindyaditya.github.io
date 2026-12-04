@@ -21,6 +21,59 @@
   const next = controls.querySelector('.slide-next');
   const position = controls.querySelector('.slide-position');
   let current = 0;
+  const audio = new Audio();
+  audio.preload = 'metadata';
+  const listen = document.createElement('button');
+  listen.type = 'button';
+  listen.textContent = 'Listen';
+  listen.setAttribute('aria-label', 'Listen to this page');
+  const autoLabel = document.createElement('label');
+  autoLabel.className = 'audio-auto-label';
+  const autoTurn = document.createElement('input');
+  autoTurn.type = 'checkbox';
+  autoTurn.checked = true;
+  autoLabel.append(autoTurn, document.createTextNode(' Auto-turn pages'));
+  const audioControls = document.createElement('div');
+  audioControls.className = 'story-audio-controls';
+  audioControls.append(listen, autoLabel);
+  controls.insertBefore(audioControls, next);
+  let listening = false;
+  function updateAudioButton() {
+    listen.textContent = listening && !audio.paused ? 'Pause' : 'Listen';
+    listen.setAttribute('aria-label', audio.paused ? 'Listen to this page' : 'Pause narration');
+  }
+  function playPage() {
+    const source = '/assets/audio/classcue/page' + (current + 1) + '.mp3';
+    if (audio.getAttribute('src') !== source) audio.src = source;
+    audio.play().then(updateAudioButton).catch(() => {
+      listening = false;
+      listen.textContent = 'Retry audio';
+    });
+  }
+  listen.addEventListener('click', () => {
+    if (!audio.paused) {
+      listening = false;
+      audio.pause();
+      updateAudioButton();
+    } else {
+      listening = true;
+      if (audio.ended) audio.currentTime = 0;
+      playPage();
+    }
+  });
+  audio.addEventListener('ended', () => {
+    if (listening && autoTurn.checked && current < slides.length - 1) {
+      show(current + 1);
+    } else {
+      listening = false;
+      updateAudioButton();
+    }
+  });
+  audio.addEventListener('error', () => {
+    listening = false;
+    listen.textContent = 'Retry audio';
+  });
+
   function fitPage() {
     const page = slides[current];
     page.style.transform = '';
@@ -37,6 +90,8 @@
   });
   function render(index, focus = true) {
     const direction = index < current ? -1 : 1;
+    audio.pause();
+    audio.removeAttribute('src');
     current = Math.max(0, Math.min(index, slides.length - 1));
     slides.forEach((slide, i) => { slide.hidden = i !== current; });
     const active = slides[current];
@@ -52,6 +107,8 @@
       heading.tabIndex = -1;
       heading.focus({preventScroll: true});
     }
+    if (listening) playPage();
+    else updateAudioButton();
     fitPage();
     window.scrollTo({top: 0, behavior: 'instant'});
   }
