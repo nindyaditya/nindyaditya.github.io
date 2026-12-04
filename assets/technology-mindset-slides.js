@@ -76,6 +76,7 @@
     listen.append(icon, document.createTextNode(label));
   }
   let listening = false;
+  let autoTurnTimer;
   function updateAudioButton() {
     setAudioLabel(listening && !audio.paused ? 'Pause' : 'Listen', listening && !audio.paused);
     listen.setAttribute('aria-label', audio.paused ? 'Listen to this page' : 'Pause narration');
@@ -89,7 +90,8 @@
     });
   }
   listen.addEventListener('click', () => {
-    if (!audio.paused) {
+    if (listening) {
+      clearTimeout(autoTurnTimer);
       listening = false;
       audio.pause();
       updateAudioButton();
@@ -99,9 +101,14 @@
       playPage();
     }
   });
+  autoTurn.addEventListener('change', () => {
+    if (!autoTurn.checked) { clearTimeout(autoTurnTimer); if (audio.ended) { listening = false; updateAudioButton(); } }
+  });
   audio.addEventListener('ended', () => {
     if (listening && autoTurn.checked && current < slides.length - 1) {
-      show(current + 1);
+      autoTurnTimer = setTimeout(() => {
+        if (listening && autoTurn.checked) show(current + 1);
+      }, 7000);
     } else {
       listening = false;
       updateAudioButton();
@@ -128,6 +135,7 @@
   });
   function render(index, focus = true) {
     const direction = index < current ? -1 : 1;
+    clearTimeout(autoTurnTimer);
     audio.pause();
     audio.removeAttribute('src');
     current = Math.max(0, Math.min(index, slides.length - 1));
