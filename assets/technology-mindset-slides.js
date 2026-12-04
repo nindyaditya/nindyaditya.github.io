@@ -36,10 +36,48 @@
   const audioControls = document.createElement('div');
   audioControls.className = 'story-audio-controls';
   audioControls.append(listen, autoLabel);
-  controls.insertBefore(audioControls, next);
+  const audioToolbar = document.createElement('div');
+  audioToolbar.className = 'story-audio-toolbar';
+  const settings = document.createElement('details');
+  settings.className = 'audio-settings';
+  const summary = document.createElement('summary');
+  summary.setAttribute('aria-label', 'Audio settings');
+  summary.textContent = '⚙';
+  const settingsPanel = document.createElement('div');
+  settingsPanel.className = 'audio-settings-panel';
+  const speedLabel = document.createElement('label');
+  speedLabel.textContent = 'Playback speed ';
+  const speed = document.createElement('select');
+  speed.setAttribute('aria-label', 'Playback speed');
+  [0.75, 1, 1.25, 1.5].forEach(rate => {
+    const option = document.createElement('option');
+    option.value = rate;
+    option.textContent = rate + '×';
+    option.selected = rate === 1;
+    speed.append(option);
+  });
+  speed.addEventListener('change', () => { audio.playbackRate = Number(speed.value); });
+  speedLabel.append(speed);
+  settingsPanel.append(autoLabel, speedLabel);
+  settings.append(summary, settingsPanel);
+  audioControls.replaceChildren(listen, settings);
+  audioToolbar.append(audioControls);
+  main.before(audioToolbar);
+  function setAudioLabel(label, paused) {
+    listen.replaceChildren();
+    const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    icon.setAttribute('viewBox', '0 0 24 24');
+    icon.setAttribute('width', '19');
+    icon.setAttribute('height', '19');
+    icon.setAttribute('aria-hidden', 'true');
+    icon.innerHTML = paused
+      ? '<path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="3"/>'
+      : '<path d="M11 5 6 9H3v6h3l5 4V5Zm4 3a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>';
+    listen.append(icon, document.createTextNode(label));
+  }
   let listening = false;
   function updateAudioButton() {
-    listen.textContent = listening && !audio.paused ? 'Pause' : 'Listen';
+    setAudioLabel(listening && !audio.paused ? 'Pause' : 'Listen', listening && !audio.paused);
     listen.setAttribute('aria-label', audio.paused ? 'Listen to this page' : 'Pause narration');
   }
   function playPage() {
@@ -47,7 +85,7 @@
     if (audio.getAttribute('src') !== source) audio.src = source;
     audio.play().then(updateAudioButton).catch(() => {
       listening = false;
-      listen.textContent = 'Retry audio';
+      setAudioLabel('Retry audio', false);
     });
   }
   listen.addEventListener('click', () => {
@@ -71,7 +109,7 @@
   });
   audio.addEventListener('error', () => {
     listening = false;
-    listen.textContent = 'Retry audio';
+    setAudioLabel('Retry audio', false);
   });
 
   function fitPage() {

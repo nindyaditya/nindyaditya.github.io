@@ -563,3 +563,25 @@ html { scroll-behavior: smooth; }
  .slide-controls button { padding: 8px 14px; }
  .slide-mode main.wrap { margin-bottom: 140px; }
 }
+
+/* Audio toolbar sits above the book; pagination stays centered. */
+.story-audio-toolbar { width: min(1380px,calc(100% - 64px)); margin: 18px auto 0; display: flex; justify-content: flex-end; }
+.story-audio-toolbar + main.wrap { margin-top: 12px; }
+.story-audio-controls { gap: 10px; }
+.story-audio-controls > button { display: inline-flex; align-items: center; gap: 8px; padding: 9px 15px; border: 1px solid #c8bead; border-radius: 24px; background: white; color: #263f55; font: .9rem "General Sans",sans-serif; cursor: pointer; }
+.audio-settings { position: relative; }
+.audio-settings summary { display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid #d6d1c8; border-radius: 50%; cursor: pointer; list-style: none; color: #263f55; font-size: 22px; }
+.audio-settings summary::-webkit-details-marker { display: none; }
+.audio-settings-panel { position: absolute; right: 0; top: 46px; z-index: 30; min-width: 230px; display: grid; gap: 18px; padding: 20px; border: 1px solid #ddd; border-radius: 12px; background: white; box-shadow: 0 8px 25px #00000015; font: .85rem "General Sans",sans-serif; }
+.audio-settings-panel select { padding: 5px; margin-left: 8px; }
+.slide-controls { display: grid; grid-template-columns: 1fr auto 1fr; }
+.slide-prev { justify-self: start; }
+.slide-next { justify-self: end; }
+.slide-position { justify-self: center; }
+.story-audio-controls button:focus-visible, .audio-settings summary:focus-visible { outline: 2px solid #263f55; outline-offset: 3px; }
+@media(max-width:650px) {
+ .story-audio-toolbar { width: calc(100% - 24px); margin-top: 12px; }
+ .story-audio-controls { flex-basis: auto; }
+ .slide-controls { display: grid; gap: 8px; }
+ .slide-mode main.wrap { margin-bottom: 100px; }
+}
