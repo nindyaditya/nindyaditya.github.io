@@ -38,13 +38,6 @@
   audioControls.append(listen, autoLabel);
   const audioToolbar = document.createElement('div');
   audioToolbar.className = 'story-audio-toolbar';
-  const settings = document.createElement('details');
-  settings.className = 'audio-settings';
-  const summary = document.createElement('summary');
-  summary.setAttribute('aria-label', 'Audio settings');
-  summary.textContent = '⚙';
-  const settingsPanel = document.createElement('div');
-  settingsPanel.className = 'audio-settings-panel';
   const speedLabel = document.createElement('label');
   speedLabel.textContent = 'Playback speed ';
   const speed = document.createElement('select');
@@ -58,8 +51,6 @@
   });
   speed.addEventListener('change', () => { audio.playbackRate = Number(speed.value); });
   speedLabel.append(speed);
-  settingsPanel.append(autoLabel, speedLabel);
-  settings.append(summary, settingsPanel);
   audioControls.replaceChildren(listen, autoLabel, speedLabel);
   audioToolbar.append(audioControls);
   main.before(audioToolbar);
