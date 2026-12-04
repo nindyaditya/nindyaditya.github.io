@@ -75,9 +75,11 @@
   function playPage() {
     const source = '/assets/audio/classcue/page' + (current + 1) + '.mp3?v=20261204-revised';
     if (audio.getAttribute('src') !== source) audio.src = source;
+    audio.playbackRate = Number(speed.value);
     audio.play().then(updateAudioButton).catch(() => {
       listening = false;
       setAudioLabel('Retry audio', false);
+      listen.setAttribute('aria-label', 'Retry narration for this page');
     });
   }
   listen.addEventListener('click', () => {
@@ -98,7 +100,10 @@
   audio.addEventListener('ended', () => {
     if (listening && autoTurn.checked && current < slides.length - 1) {
       autoTurnTimer = setTimeout(() => {
-        if (listening && autoTurn.checked) show(current + 1);
+        if (listening && autoTurn.checked) {
+          if (slides[current].contains(document.activeElement)) listen.focus({preventScroll: true});
+          show(current + 1, false);
+        }
       }, 2000);
     } else {
       listening = false;
@@ -108,6 +113,7 @@
   audio.addEventListener('error', () => {
     listening = false;
     setAudioLabel('Retry audio', false);
+    listen.setAttribute('aria-label', 'Retry narration for this page');
   });
 
   function fitPage() {
@@ -133,7 +139,7 @@
     slides.forEach((slide, i) => { slide.hidden = i !== current; });
     const active = slides[current];
     slides.forEach((slide, i) => slide.querySelectorAll('video').forEach(video => {
-      if (i === current) video.play().catch(() => {});
+      if (i === current && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && video.dataset.userPaused !== 'true') video.play().catch(() => {});
       else video.pause();
     }));
     previous.disabled = current === 0;
@@ -166,7 +172,7 @@
   previous.addEventListener('click', () => show(current - 1));
   next.addEventListener('click', () => show(current + 1));
   document.addEventListener('keydown', event => {
-    if (event.target.closest('input, textarea, select, iframe, [contenteditable]')) return;
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.target.closest('input, textarea, select, iframe, [contenteditable]')) return;
     if (event.key === 'ArrowRight') { event.preventDefault(); show(current + 1); }
     if (event.key === 'ArrowLeft') { event.preventDefault(); show(current - 1); }
   });
@@ -202,6 +208,41 @@
     }
   }, {passive: true});
   main.addEventListener('touchcancel', () => { touchStart = null; });
+  const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+  main.querySelectorAll('video').forEach(video => {
+    video.removeAttribute('autoplay');
+    if (motionPreference.matches) video.pause();
+    // Keep the existing appearance while making the animation a named playback toggle.
+    video.controls = false;
+    video.tabIndex = 0;
+    video.setAttribute('role', 'button');
+    function updateVideoLabel() {
+      video.setAttribute('aria-label', (video.paused ? 'Play' : 'Pause') + ' student check-in animation');
+      video.setAttribute('aria-pressed', String(!video.paused));
+    }
+    function toggleVideo() {
+      if (video.paused) video.play().catch(() => {});
+      else video.pause();
+    }
+    video.addEventListener('click', toggleVideo);
+    video.addEventListener('keydown', event => {
+      if (event.key === ' ' || event.key === 'Enter') {
+        event.preventDefault();
+        event.stopPropagation();
+        toggleVideo();
+      }
+    });
+    video.addEventListener('play', updateVideoLabel);
+    video.addEventListener('pause', updateVideoLabel);
+    updateVideoLabel();
+    video.addEventListener('pause', () => {
+      if (slides[current].contains(video) && !video.ended) video.dataset.userPaused = 'true';
+    });
+    video.addEventListener('play', () => { video.dataset.userPaused = 'false'; });
+  });
+  motionPreference.addEventListener('change', event => {
+    if (event.matches) main.querySelectorAll('video').forEach(video => video.pause());
+  });
   document.body.classList.add('slide-mode');
   show(0, false);
   openHash();
